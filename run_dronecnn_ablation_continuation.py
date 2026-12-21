@@ -26,21 +26,21 @@ import torch.nn as nn
 from scipy.signal import filtfilt, iirnotch, spectrogram, welch
 from torch.utils.data import DataLoader
 
-from model import CLIP_SAMPLES, SAMPLE_RATE, DroneCNN
+from model import CLIP_SAMPLES, SAMPLE_RATE, DroneCNN, resolve_model_path
 
 # =============================================================================
 # CONFIGURATION (Matches Paper Sec. III-D & IV; writes to fresh output folder)
 # =============================================================================
 UDP_PORT = 5005
-MODEL_PATH = "drone_cnn.pt"
+MODEL_PATH = str(resolve_model_path("."))
 META_PATH = Path("drone_cnn_v3_meta.json")
 TEST_V3_DIR = Path("test_v3")
-OUT_ROOT = Path("paper_eval_results_v3_ablation_continuation")
-RAW_WAV_DIR = Path("paper_eval_results_v2") / "raw_wavs"
+OUT_ROOT = Path("paper_eval_results_v3")
+RAW_WAV_DIR = (OUT_ROOT / "raw_wavs") if (OUT_ROOT / "raw_wavs").exists() else (Path("paper_eval_results_v2") / "raw_wavs")
 STITCH_DIR = OUT_ROOT / "stitched_playback"
 GRAPHS_DIR = OUT_ROOT / "graphs"
 STATE_JSON = OUT_ROOT / "eval_state.json"
-PDF_PATH = OUT_ROOT / "Paper_Tables_III_IV_Full_Report.pdf"
+PDF_PATH = OUT_ROOT / "Paper_Tables_II_III_Full_Report.pdf"
 SUMMARY_TXT = OUT_ROOT / "report_summary.txt"
 
 THR_OPT = 0.50        # Overwritten dynamically from drone_cnn_v3_meta.json
@@ -705,7 +705,7 @@ def run_table3_ablations(device: torch.device, state: dict, skip_train: bool = F
                 )
 
     t1_bonus = {}
-    for src in ("drone_kaggle", "drone_youtube", "itu_drone"):
+    for src in ("drone_kaggle", "drone_youtube", "drone_alemadi", "itu_drone"):
         mask = [i for i, it in enumerate(all_test) if it["source"] == src]
         if mask:
             n = len(mask)
@@ -945,7 +945,7 @@ def generate_pdf_report(state: dict):
                 ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.5, f"{b.get_height():.1f}%", ha="center", fontsize=7.5)
         ax.set_xticks(xs); ax.set_xticklabels([l for _, l in neg_p])
         ax.set_ylabel(f"Over-the-Air False Alarm Rate (%) @ Thr={THR_ALERT:.2f}")
-        ax.set_title("Front-End Component Impact on OTA False Alarm Rate (Aligned with Table III)")
+        ax.set_title("Front-End Component Impact on OTA False Alarm Rate (Aligned with Table II)")
         ax.set_ylim(0, max(12.0, max(f_raw + f_ngm + f_full) + 5.0))
         ax.grid(True, axis="y", alpha=0.3); ax.legend(fontsize=8)
         fig.tight_layout()
@@ -976,12 +976,12 @@ def generate_pdf_report(state: dict):
 
     with PdfPages(str(PDF_PATH)) as pdf:
         fig = plt.figure(figsize=(11.0, 8.0), dpi=200)
-        fig.text(0.04, 0.94, "FIXED EVALUATION REPORT — TABLE IV (CONTINUOUS OTA M5STICKC PLUS 2)", fontsize=12.5, fontweight="bold")
+        fig.text(0.04, 0.94, "EVALUATION REPORT — TABLE III (OVER-THE-AIR, M5STICKC PLUS 2)", fontsize=12.5, fontweight="bold")
         fig.text(0.04, 0.905, f"Generated: {ts_str} | Continuous 30ms-crossfaded tracks | 1s buf, 250ms hop, -48 dBFS gate, 256 Hz notch (Q=30), 3-win median", fontsize=8.2, color="#475569")
 
         for y_lbl, y_box, title_sub, rkey, akey, ckey in [
-            (0.86, 0.49, f"Table IV-A: Fixed Alert Threshold = {THR_ALERT:.2f}", "rate_054", "alerts_054", "ci_054"),
-            (0.44, 0.07, f"Table IV-B: Fixed Opt-F1 Threshold = {THR_OPT:.2f}", "rate_062", "alerts_062", "ci_062"),
+            (0.86, 0.49, f"Table III-A: Fixed Alert Threshold = {THR_ALERT:.2f}", "rate_054", "alerts_054", "ci_054"),
+            (0.44, 0.07, f"Table III-B: Fixed Opt-F1 Threshold = {THR_OPT:.2f}", "rate_062", "alerts_062", "ci_062"),
         ]:
             fig.text(0.04, y_lbl, title_sub, fontsize=10, fontweight="bold")
             rows = []
@@ -1005,7 +1005,7 @@ def generate_pdf_report(state: dict):
 
         fig = plt.figure(figsize=(11.0, 8.0), dpi=200)
         n_test_str = state.get("offline_test_n", "?")
-        fig.text(0.04, 0.94, f"TABLE III — MERGED-CORPUS ABLATIONS (Unseen Test n={n_test_str} @ Thr={THR_ALERT:.2f}) & OTA FAR", fontsize=12, fontweight="bold")
+        fig.text(0.04, 0.94, f"TABLE II — MERGED-CORPUS ABLATIONS (Unseen Test n={n_test_str} @ Thr={THR_ALERT:.2f}) & OTA FAR", fontsize=12, fontweight="bold")
         rows_t3 = []
         for v in order_t3:
             d = t3.get(v, {})
@@ -1024,7 +1024,7 @@ def generate_pdf_report(state: dict):
         style_table(tb3, font_size=8.3)
 
         if t1_b:
-            fig.text(0.04, 0.38, "Table I Supplement — Per-Source Drone Recall (All 3 Drone Sources)", fontsize=10.5, fontweight="bold")
+            fig.text(0.04, 0.38, "Table I Supplement — Per-Source Drone Recall (All Drone Sources)", fontsize=10.5, fontweight="bold")
             r_b = [
                 [
                     k, str(v["n"]),
@@ -1058,11 +1058,11 @@ def generate_pdf_report(state: dict):
 
     lines = [
         "======================================================================",
-        "  FIXED PAPER TABLES III & IV — COMPLETE REPORT SUMMARY",
+        "  PAPER TABLES II & III — COMPLETE REPORT SUMMARY",
         "======================================================================",
         f"Generated: {ts_str} | Offline Unseen Test n={state.get('offline_test_n', '?')} | Alert Thr={THR_ALERT:.2f} | Opt Thr={THR_OPT:.2f}",
         "",
-        "--- TABLE IV (CONTINUOUS OTA, M5STICKC PLUS 2) ---",
+        "--- TABLE III (CONTINUOUS OTA, M5STICKC PLUS 2) ---",
     ]
     for sid, name, dist in order_t4:
         if sid in t4:
@@ -1073,12 +1073,12 @@ def generate_pdf_report(state: dict):
                 f"Thr{THR_ALERT:.2f}: {d['alerts_054']}/{d['n']} ({d['rate_054']:.2f}%, CI {d['ci_054']}) | "
                 f"Thr{THR_OPT:.2f}: {d['alerts_062']}/{d['n']} ({d['rate_062']:.2f}%, CI {d['ci_062']})"
             )
-    lines += ["", f"--- TABLE III (MERGED ABLATIONS @ Thr={THR_ALERT:.2f} + OTA FAR) ---"]
+    lines += ["", f"--- TABLE II (MERGED ABLATIONS @ Thr={THR_ALERT:.2f} + OTA FAR) ---"]
     for v in order_t3:
         d = t3.get(v, {})
         lines.append(f"{v:32s} | AUC={d.get('auc')} | Rec/FAR={d.get('rec')}/{d.get('far')} | OTA_alert={d.get('ota_far_054')} | OTA_opt={d.get('ota_far_062')}")
     if t1_b:
-        lines += ["", "--- TABLE I SUPPLEMENT (ALL 3 DRONE CATEGORIES) ---"]
+        lines += ["", "--- TABLE I SUPPLEMENT (ALL DRONE CATEGORIES) ---"]
         for k, v in t1_b.items():
             lines.append(f"{k:16s} | n={v['n']:3d} | Rec@{THR_ALERT:.2f}={v['recall_054']}% {v['ci_054']} | Rec@{THR_OPT:.2f}={v['recall_062']}% {v['ci_062']}")
     SUMMARY_TXT.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -1090,8 +1090,9 @@ def generate_pdf_report(state: dict):
 # 7. MAIN
 # =============================================================================
 def main():
-    global stop_udp
-    parser = argparse.ArgumentParser(description="Fixed Paper Evaluation for Tables III & IV")
+    global stop_udp, MODEL_PATH
+    MODEL_PATH = str(resolve_model_path("."))
+    parser = argparse.ArgumentParser(description="Paper Evaluation Harness for Tables II (Ablations) & III (OTA)")
     parser.add_argument("--mode", choices=["all", "ota", "ablations", "report"], default="all")
     parser.add_argument("--skip-train-ablations", action="store_true")
     parser.add_argument("--ablation-epochs", type=int, default=20)

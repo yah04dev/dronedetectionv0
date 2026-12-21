@@ -1,0 +1,30 @@
+======================================================================
+  PAPER TABLES II & III — COMPLETE REPORT SUMMARY
+======================================================================
+Generated: 2026-12-21 14:57:51 | Offline Unseen Test n=4668 | Alert Thr=0.59 | Opt Thr=0.72
+
+--- TABLE III (CONTINUOUS OTA, M5STICKC PLUS 2) ---
+T-01 | Quiet room                   | 0 m | n=237 | RMS=-57.4 | Peak=-23.9 | Clip=0.00% | Gated= 97.9% | Thr0.59: 0/237 (0.00%, CI [0.0, 1.6]) | Thr0.72: 0/237 (0.00%, CI [0.0, 1.6])
+T-02 | Speech playback              | 0 m | n=152 | RMS=-35.9 | Peak= -3.0 | Clip=0.00% | Gated= 15.8% | Thr0.59: 0/152 (0.00%, CI [0.0, 2.46]) | Thr0.72: 0/152 (0.00%, CI [0.0, 2.46])
+T-03 | Music / broadcast            | 0 m | n=151 | RMS=-21.9 | Peak= -0.4 | Clip=0.00% | Gated=  0.0% | Thr0.59: 2/151 (1.32%, CI [0.36, 4.7]) | Thr0.72: 2/151 (1.32%, CI [0.36, 4.7])
+T-04 | Other neg (Eng/ESC/Bird/BG)  | 0 m | n=189 | RMS=-32.9 | Peak= -0.7 | Clip=0.00% | Gated= 15.9% | Thr0.59: 3/189 (1.59%, CI [0.54, 4.56]) | Thr0.72: 0/189 (0.00%, CI [0.0, 1.99])
+T-05 | Drone, near                  | 0 m | n=228 | RMS=-28.2 | Peak= -3.0 | Clip=0.00% | Gated=  0.0% | Thr0.59: 193/228 (84.65%, CI [79.4, 88.75]) | Thr0.72: 178/228 (78.07%, CI [72.26, 82.95])
+T-06 | Drone, mid                   | 3 m | n=228 | RMS=-41.1 | Peak=-18.5 | Clip=0.00% | Gated= 15.4% | Thr0.59: 137/228 (60.09%, CI [53.61, 66.23]) | Thr0.72: 127/228 (55.70%, CI [49.21, 62.0])
+T-07 | Drone, far                   | 8 m | n=230 | RMS=-42.9 | Peak=-21.5 | Clip=0.00% | Gated= 17.8% | Thr0.59: 126/230 (54.78%, CI [48.32, 61.08]) | Thr0.72: 120/230 (52.17%, CI [45.74, 58.54])
+T-08 | Drone + 2-voice speech       | 0 m | n=150 | RMS=-27.3 | Peak= -3.0 | Clip=0.00% | Gated=  0.0% | Thr0.59: 87/150 (58.00%, CI [50.0, 65.6]) | Thr0.72: 73/150 (48.67%, CI [40.8, 56.6])
+
+--- TABLE II (MERGED ABLATIONS @ Thr=0.59 + OTA FAR) ---
+DroneCNN v3 (full)               | AUC=0.9957 | Rec/FAR=94.5/1.78 | OTA_alert=0.69 | OTA_opt=0.27
+w/o delta channel                | AUC=0.9964 | Rec/FAR=95.7/1.66 | OTA_alert=0.82 | OTA_opt=0.55
+GAP, no temporal stats           | AUC=0.9937 | Rec/FAR=93.3/2.9 | OTA_alert=0.41 | OTA_opt=0.27
+w/o 256 Hz hum injection         | AUC=0.9972 | Rec/FAR=95.9/1.21 | OTA_alert=0.69 | OTA_opt=0.27
+w/o RMS gate + notch (median on) | AUC=None | Rec/FAR=None/None | OTA_alert=0.27 | OTA_opt=0.27
+w/o gate + notch + median (raw)  | AUC=None | Rec/FAR=None/None | OTA_alert=0.41 | OTA_opt=0.27
+ADPCM round-trip input           | AUC=0.9959 | Rec/FAR=94.4/1.81 | OTA_alert=0.69 | OTA_opt=0.0
+Baseline CNN, original data      | AUC=None | Rec/FAR=None/None | OTA_alert=None | OTA_opt=None
+Baseline CNN, merged data        | AUC=0.9976 | Rec/FAR=96.9/1.69 | OTA_alert=0.27 | OTA_opt=0.0
+
+--- TABLE I SUPPLEMENT (ALL DRONE CATEGORIES) ---
+drone_kaggle     | n=226 | Rec@0.59=95.1% [91.5, 97.3] | Rec@0.72=93.4% [89.3, 95.9]
+drone_youtube    | n= 49 | Rec@0.59=100.0% [92.7, 100.0] | Rec@0.72=100.0% [92.7, 100.0]
+itu_drone        | n=674 | Rec@0.59=92.9% [90.7, 94.6] | Rec@0.72=88.0% [85.3, 90.2]

@@ -1,3 +1,4 @@
+from pathlib import Path
 import torch
 import torch.nn as nn
 import torchaudio
@@ -142,3 +143,15 @@ class DroneCNN(nn.Module):
 
 
 DroneCNNv3 = DroneCNN
+
+
+def resolve_model_path(root: Path | str = ".") -> Path:
+    """Resolve DroneCNN v3 weights, preferring drone_cnn_v3.pt with legacy fallback."""
+    base = Path(root)
+    primary = base / "drone_cnn_v3.pt"
+    legacy = base / "drone_cnn.pt"
+    if primary.exists():
+        return primary
+    if legacy.exists():
+        return legacy
+    return primary

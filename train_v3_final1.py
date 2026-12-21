@@ -855,7 +855,7 @@ def main():
             best_score = sel_score
             best_epoch = epoch
             no_improve = 0
-            torch.save(model.state_dict(), "drone_cnn.pt")
+            torch.save(model.state_dict(), "drone_cnn_v3.pt")
             tag = " <-- BEST"
         else:
             no_improve += 1
@@ -880,7 +880,7 @@ def main():
 
     elapsed = time.time() - t0
     log(f"\n[OK] Training finished in {elapsed/60:.1f} min. Restoring best weights (Epoch {best_epoch})...")
-    model.load_state_dict(torch.load("drone_cnn.pt", map_location=device, weights_only=True))
+    model.load_state_dict(torch.load("drone_cnn_v3.pt", map_location=device, weights_only=True))
 
     # Calibrate thresholds strictly on Validation set
     val_loss_c, yv, pv = evaluate_clean(model, va_loader, device)

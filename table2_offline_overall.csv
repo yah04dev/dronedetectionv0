@@ -1,0 +1,3 @@
+operating_point,threshold,test_n,acc_%,prec_%,recall_%,far_%,f1,roc_auc,pr_auc,tp,fp,tn,fn
+Optimal-F1,0.72,4668,97.37,97.07,92.39,0.95,0.9467,0.9967,0.9906,1093,33,3452,90
+Low-FAR Alert,0.59,4668,97.51,94.79,95.44,1.78,0.9511,0.9967,0.9906,1129,62,3423,54
