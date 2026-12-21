@@ -1,0 +1,20 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Raw third-party audio & large local working dirs (do not redistribute raw datasets)
+raw_sources/
+datasets_v3/
+test_v3/
+room_noise/
+*.backup_*
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
